@@ -63,7 +63,11 @@ tar -tvzf "$TEMP/$ASSET" | awk 'substr($1,1,1)!="-" {bad=1} END {exit bad}' || {
 mkdir "$TEMP/extracted"
 tar -xzf "$TEMP/$ASSET" --no-same-owner --no-same-permissions -C "$TEMP/extracted"
 chmod 755 "$TEMP/extracted/tarn" "$TEMP/extracted/tarn-lsp"
-[ "$("$TEMP/extracted/tarn" version)" = "tarn $VERSION" ] || { echo 'Compiler version mismatch' >&2; exit 1; }
+# `tarn version` may append build details: "tarn X.Y.Z (HEAD abc1234, YYYY-MM-DD)".
+case "$("$TEMP/extracted/tarn" version)" in
+  "tarn $VERSION"|"tarn $VERSION "*) ;;
+  *) echo 'Compiler version mismatch' >&2; exit 1 ;;
+esac
 (cd "$TEMP/extracted"; sha256sum tarn tarn-lsp > .tarn-release)
 mv -f "$TEMP/extracted/tarn" "$PREFIX/tarn"
 mv -f "$TEMP/extracted/tarn-lsp" "$PREFIX/tarn-lsp"
