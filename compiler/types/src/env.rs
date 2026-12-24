@@ -313,8 +313,8 @@ impl<'a> Env<'a> {
             let Some((_, scope)) = stdlib(module) else { continue };
             for id in &scope.symbols {
                 let symbol = r.symbol(*id);
-                let separate_abi = env.decls.ffi_owned.contains(id) || Some(*id) == env.decls.exec_async_waker || Some(*id) == env.decls.exec_async_park || env.decls.task_intrinsics.contains(id)
-                    || [env.decls.ffi_read, env.decls.ffi_write, env.decls.ffi_read_volatile, env.decls.ffi_write_volatile].contains(&Some(*id));
+                // The backend checks the exact signature of every `ffi` primitive.
+                let separate_abi = *module == "ffi" || Some(*id) == env.decls.exec_async_waker || Some(*id) == env.decls.exec_async_park || env.decls.task_intrinsics.contains(id);
                 if !separate_abi && symbol.name.starts_with("_") && env.decls.fns.get(id).is_some_and(|sig| sig.abi.as_deref() == Some("intrinsic")) {
                     let catalog = if *module == "fs" { &mut env.decls.fs_intrinsics } else if *module == "process" { &mut env.decls.process_intrinsics } else { &mut env.decls.net_intrinsics };
                     catalog.insert(format!("{module}.{}", symbol.name), *id);

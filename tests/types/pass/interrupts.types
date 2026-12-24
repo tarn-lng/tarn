@@ -53,16 +53,28 @@
 102:47 pointer: *T
 103:48 pointer: *mut T
 103:64 value: T
-107:30 pointer: *mut T
-107:46 value: T
-108:39 pointer: *mut T
-108:55 value: T
-111:29 pointer: *mut T
-112:38 pointer: *mut T
-114:32 pointer: *mut T
-114:48 value: T
-115:41 pointer: *mut T
-115:57 value: T
+109:31 pointer: *u64
+110:32 pointer: *mut u64
+110:50 value: u64
+113:43 pointer: *mut u64
+113:61 expected: u64
+113:75 desired: u64
+116:40 pointer: *u64
+117:41 pointer: *mut u64
+117:59 value: u64
+118:52 pointer: *mut u64
+118:70 expected: u64
+118:84 desired: u64
+122:30 pointer: *mut T
+122:46 value: T
+123:39 pointer: *mut T
+123:55 value: T
+126:29 pointer: *mut T
+127:38 pointer: *mut T
+129:32 pointer: *mut T
+129:48 value: T
+130:41 pointer: *mut T
+130:57 value: T
 == arch_x86_64
 9:19 port: u16
 10:28 port: u16
@@ -108,79 +120,95 @@
 137:30 leaf: u32
 137:40 subleaf: u32
 137:53 out: *mut u32
-164:9 value: u64
-165:9 success: bool
-169:33 out: *mut u64
-174:9 value: u64
-175:9 success: bool
-179:33 out: *mut u64
-186:22 xcr: u32
-187:31 xcr: u32
-190:22 xcr: u32
-190:31 value: u64
-191:31 xcr: u32
-191:40 value: u64
-198:23 address: u64
-199:32 address: u64
-204:23 kind: u64
-204:33 descriptor: *u8
-205:32 kind: u64
-205:42 descriptor: *u8
-216:24 value: u64
-217:33 value: u64
-224:24 value: u64
-225:33 value: u64
-244:29 stack_top: u64
-244:44 entry: *u8
-244:55 arg: u64
-245:38 stack_top: u64
-245:53 entry: *u8
-245:64 arg: u64
-271:15 frame: *InterruptFrame
-271:38 index: usize
-272:5 base: *u64
-276:25 frame: *InterruptFrame
-278:24 frame: *InterruptFrame
-280:28 frame: *InterruptFrame
-282:25 frame: *InterruptFrame
-284:24 frame: *InterruptFrame
-286:29 frame: *mut InterruptFrame
-286:56 rip: u64
-287:5 base: *mut u64
-296:28 idt: *mut u8
-296:41 vector: usize
-296:55 handler: *u8
-296:68 selector: u16
-296:82 ist: u8
-296:90 gate: u8
-297:5 address: u64
-298:5 entry: *mut u8
-299:5 low: *mut u16
-300:5 sel: *mut u16
-301:5 mid: *mut u16
-302:5 high: *mut u32
-303:5 reserved: *mut u32
-317:24 idt: *u8
-317:33 entries: usize
-318:9 descriptor: [10]u8
-319:5 limit: u64
-320:5 base: u64
-321:9 index: usize
-336:28 stack_top: u64
-336:43 entry: *u8
-336:54 arg: u64
-340:37 stack_top: u64
-340:52 entry: *u8
-340:63 arg: u64
-345:30 from: *mut Context
-345:49 to: *Context
-346:39 from: *mut Context
-346:58 to: *Context
-362:28 context: *mut Context
-362:50 stack_top: u64
-362:65 entry: *u8
-362:76 arg: u64
-363:5 top: u64
-364:5 base: *mut u64
-366:13 i: usize
-371:9 sentinel: *mut u64
+179:26 state: *mut u64
+179:42 x: *u64
+179:50 y: *u64
+179:58 rotations: u32
+180:35 state: *mut u64
+180:51 x: *u64
+180:59 y: *u64
+180:67 rotations: u32
+183:26 state: *mut u64
+183:42 x: *u64
+183:50 y: *u64
+183:58 rotations: u32
+184:35 state: *mut u64
+184:51 x: *u64
+184:59 y: *u64
+184:67 rotations: u32
+189:9 value: u64
+190:9 success: bool
+194:33 out: *mut u64
+199:9 value: u64
+200:9 success: bool
+204:33 out: *mut u64
+211:22 xcr: u32
+212:31 xcr: u32
+215:22 xcr: u32
+215:31 value: u64
+216:31 xcr: u32
+216:40 value: u64
+223:23 address: u64
+224:32 address: u64
+229:23 kind: u64
+229:33 descriptor: *u8
+230:32 kind: u64
+230:42 descriptor: *u8
+241:24 value: u64
+242:33 value: u64
+249:24 value: u64
+250:33 value: u64
+269:29 stack_top: u64
+269:44 entry: *u8
+269:55 arg: u64
+270:38 stack_top: u64
+270:53 entry: *u8
+270:64 arg: u64
+296:15 frame: *InterruptFrame
+296:38 index: usize
+297:5 base: *u64
+301:25 frame: *InterruptFrame
+303:24 frame: *InterruptFrame
+305:28 frame: *InterruptFrame
+307:25 frame: *InterruptFrame
+309:24 frame: *InterruptFrame
+311:29 frame: *mut InterruptFrame
+311:56 rip: u64
+312:5 base: *mut u64
+321:28 idt: *mut u8
+321:41 vector: usize
+321:55 handler: *u8
+321:68 selector: u16
+321:82 ist: u8
+321:90 gate: u8
+322:5 address: u64
+323:5 entry: *mut u8
+324:5 low: *mut u16
+325:5 sel: *mut u16
+326:5 mid: *mut u16
+327:5 high: *mut u32
+328:5 reserved: *mut u32
+342:24 idt: *u8
+342:33 entries: usize
+343:9 descriptor: [10]u8
+344:5 limit: u64
+345:5 base: u64
+346:9 index: usize
+361:28 stack_top: u64
+361:43 entry: *u8
+361:54 arg: u64
+365:37 stack_top: u64
+365:52 entry: *u8
+365:63 arg: u64
+370:30 from: *mut Context
+370:49 to: *Context
+371:39 from: *mut Context
+371:58 to: *Context
+387:28 context: *mut Context
+387:50 stack_top: u64
+387:65 entry: *u8
+387:76 arg: u64
+388:5 top: u64
+389:5 base: *mut u64
+391:13 i: usize
+396:9 sentinel: *mut u64

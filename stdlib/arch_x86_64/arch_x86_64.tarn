@@ -158,6 +158,31 @@ pub unsafe fn has_rdseed() bool {
     }
 }
 
+/// AVX2 can be used here: the CPU has it (CPUID.07H.0:EBX[5]) and the system
+/// saves the wide registers (OSXSAVE, AVX and XCR0[2:1]). Safe: it only reads
+/// CPU identification. Each query costs a few `cpuid`, which trap in a virtual
+/// machine; keep the answer instead of asking per call.
+pub fn has_avx2() bool {
+    unsafe {
+        if cpuid(0, 0).eax < 7 { return false }
+        if (cpuid(1, 0).ecx & 0x18000000) != 0x18000000 { return false }
+        if (xgetbv(0) & 6) != 6 { return false }
+        return (cpuid(7, 0).ebx & 0x20) != 0
+    }
+}
+
+/// Four parallel ARX quarter-rounds over 4 rows of 4 u64 lanes (ADR 0116), as in
+/// BLAKE2b: `a += b + x; d = rotr(d ^ a, r0); c += d; b = rotr(b ^ c, r1)`, then
+/// the same with `y`, `r2` and `r3`. `rotations` packs r0..r3, lowest byte first.
+/// SSE2, part of every x86_64. Requires: `state` is valid for 16 words and does
+/// not overlap `x` and `y`, valid for 4 words each.
+pub unsafe fn u64x2_arx4(state *mut u64, x *u64, y *u64, rotations u32) { _u64x2_arx4(state, x, y, rotations) }
+extern "intrinsic" fn _u64x2_arx4(state *mut u64, x *u64, y *u64, rotations u32)
+
+/// `u64x2_arx4` with AVX2. Also requires: `has_avx2()`.
+pub unsafe fn u64x4_arx4(state *mut u64, x *u64, y *u64, rotations u32) { _u64x4_arx4(state, x, y, rotations) }
+extern "intrinsic" fn _u64x4_arx4(state *mut u64, x *u64, y *u64, rotations u32)
+
 /// One 64-bit RDRAND attempt, with CF captured in the same stub. Requires
 /// has_rdrand() and an execution context that permits it; no implicit retry.
 pub unsafe fn rdrand64() RandomResult {

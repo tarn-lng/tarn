@@ -1,6 +1,71 @@
 // Unprivileged x86_64 intrinsics on a hosted build: shows the stub call ABI
 // works (ADR 0101, P5).
 import "arch_x86_64"
+import "ffi"
+
+fn rotr(x u64, n u32) u64 {
+    if n == 0 { return x }
+    return (x >> u64(n)) | (x << u64(64 - n))
+}
+
+// The definition of ADR 0116, one lane at a time.
+fn scalar_arx4(v &mut [16]u64, x &[4]u64, y &[4]u64, rotations u32) {
+    var i: usize = 0
+    for i < 4 {
+        v[i] = v[i].wrapping_add(v[i + 4]).wrapping_add(x[i])
+        v[i + 12] = rotr(v[i + 12] ^ v[i], rotations & 63)
+        v[i + 8] = v[i + 8].wrapping_add(v[i + 12])
+        v[i + 4] = rotr(v[i + 4] ^ v[i + 8], (rotations >> 8) & 63)
+        v[i] = v[i].wrapping_add(v[i + 4]).wrapping_add(y[i])
+        v[i + 12] = rotr(v[i + 12] ^ v[i], (rotations >> 16) & 63)
+        v[i + 8] = v[i + 8].wrapping_add(v[i + 12])
+        v[i + 4] = rotr(v[i + 4] ^ v[i + 8], (rotations >> 24) & 63)
+        i = i + 1
+    }
+}
+
+fn next(seed &mut u64) u64 {
+    *seed = *seed ^ (*seed << 13)
+    *seed = *seed ^ (*seed >> 7)
+    *seed = *seed ^ (*seed << 17)
+    return *seed
+}
+
+fn arx_matches_scalar() bool {
+    wide := arch_x86_64.has_avx2()
+    var seed: u64 = 0x9e3779b97f4a7c15
+    var round: usize = 0
+    for round < 500 {
+        var a = [16]u64{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+        var x = [4]u64{0, 0, 0, 0}
+        var y = [4]u64{0, 0, 0, 0}
+        var i: usize = 0
+        for i < 16 {
+            a[i] = next(&mut seed)
+            x[i % 4] = next(&mut seed)
+            y[i % 4] = next(&mut seed)
+            i = i + 1
+        }
+        var b = a
+        var c = a
+        // BLAKE2b's counts, then arbitrary ones including 0.
+        var rotations: u32 = 0x3f101820
+        if round > 100 { rotations = u32(next(&mut seed) & 0x3f3f3f3f) }
+        if round == 101 { rotations = 0 }
+        scalar_arx4(&mut a, &x, &y, rotations)
+        unsafe {
+            arch_x86_64.u64x2_arx4(ffi.of_mut(&mut b[0]), ffi.of(&x[0]), ffi.of(&y[0]), rotations)
+            if wide { arch_x86_64.u64x4_arx4(ffi.of_mut(&mut c[0]), ffi.of(&x[0]), ffi.of(&y[0]), rotations) }
+        }
+        i = 0
+        for i < 16 {
+            if b[i] != a[i] || (wide && c[i] != a[i]) { return false }
+            i = i + 1
+        }
+        round = round + 1
+    }
+    return true
+}
 
 fn main() {
     unsafe {
@@ -8,7 +73,7 @@ fn main() {
         first := arch_x86_64.rdtsc()
         arch_x86_64.pause()
         second := arch_x86_64.rdtsc()
-        if first > 0 && second > 0 {
+        if first > 0 && second > 0 && arx_matches_scalar() {
             print("cpu intrinsics ok")
         }
     }

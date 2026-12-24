@@ -12,6 +12,7 @@ mod elf;
 pub mod link;
 mod heap;
 mod arch;
+mod arx;
 mod interrupt;
 mod pvh;
 mod arm64;

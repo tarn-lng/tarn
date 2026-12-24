@@ -63,6 +63,7 @@ a pointer is an `unsafe fn`:
 | `read<T: Copy>(*T) T` | one initialized scalar/raw pointer at a valid, aligned address |
 | `write<T: Copy>(*mut T, T)` | valid, aligned writable scalar/raw-pointer storage |
 | `read_volatile<T: Copy>(*T) T`, `write_volatile<T: Copy>(*mut T, T)` | same as `read`/`write`; the access always happens (see below) |
+| `atomic_load_u64(*u64) u64`, `atomic_store_u64(*mut u64, u64)`, `atomic_compare_exchange_u64(*mut u64, expected, desired) u64` | valid u64 aligned to 8 bytes; every concurrent access is atomic (ADR 0115) |
 
 `read`/`write` require appropriate access, respect for active loans, and
 synchronization against concurrent access. A bool read requires a 0 or 1 byte.

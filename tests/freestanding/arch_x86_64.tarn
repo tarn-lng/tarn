@@ -75,6 +75,19 @@ fn contexts() {
 static mut FROM arch_x86_64.Context
 static mut TO arch_x86_64.Context
 
+static mut LANES [16]u64
+static mut WORDS [4]u64
+
+#[export("arx_calls")]
+fn arx_calls() {
+    state: *mut u64 := ffi.from_address(ffi.address(LANES))
+    words: *u64 := ffi.from_address(ffi.address(WORDS))
+    unsafe {
+        arch_x86_64.u64x2_arx4(state, words, words, 0x3f101820)
+        if arch_x86_64.has_avx2() { arch_x86_64.u64x4_arx4(state, words, words, 0x3f101820) }
+    }
+}
+
 #[export("rng_calls")]
 fn rng_calls() u64 {
     unsafe {

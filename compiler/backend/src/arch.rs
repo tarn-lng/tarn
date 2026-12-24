@@ -98,7 +98,8 @@ pub fn operations(arch: Arch) -> Vec<String> {
         Arch::X86_64 => ["in8", "in16", "in32", "out8", "out16", "out32", "cli", "sti", "sti_hlt", "hlt", "pause", "int3", "rdtsc",
             "read_cr0", "read_cr2", "read_cr3", "read_cr4", "write_cr0", "write_cr3", "write_cr4", "invlpg", "rdmsr", "wrmsr", "lgdt", "lidt",
             "ltr", "str", "cpuid", "rdrand64", "rdseed64", "ud2", "xgetbv", "xsetbv", "wbinvd", "clflush", "invpcid", "swapgs",
-            "rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase", "read_rflags", "call_on_stack", "stac", "clac", "switch_stack", "context_switch"]
+            "rdfsbase", "wrfsbase", "rdgsbase", "wrgsbase", "read_rflags", "call_on_stack", "stac", "clac", "switch_stack", "context_switch",
+            "u64x2_arx4", "u64x4_arx4"]
             .iter().map(|s| s.to_string()).collect(),
         Arch::Aarch64 => {
             let mut v: Vec<String> = ["wfi", "wfe", "isb", "dsb_sy", "dmb_sy", "irq_enable", "irq_disable", "svc", "brk", "semihost_exit"].iter().map(|s| s.to_string()).collect();
@@ -217,6 +218,8 @@ fn x86_64(op: &str) -> Option<Stub> {
         "call_on_stack" => stub(&[I64, I64, I64], None,
             &[0x55, 0x48, 0x89, 0xe5, 0x48, 0x89, 0xfc, 0x48, 0x83, 0xe4, 0xf0, 0x48, 0x89, 0xd7, 0xff, 0xd6, 0x48, 0x89, 0xec, 0x5d, 0xc3],
             &["push rbp", "mov rbp, rsp", "mov rsp, rdi", "and rsp, -0x10", "mov rdi, rdx", "call rsi", "mov rsp, rbp", "pop rbp", "ret"]),
+        "u64x2_arx4" => stub(&[I64, I64, I64, I32], None, crate::arx::SSE2_ARX4, crate::arx::SSE2_ARX4_ASM),
+        "u64x4_arx4" => stub(&[I64, I64, I64, I32], None, crate::arx::AVX2_ARX4, crate::arx::AVX2_ARX4_ASM),
         _ => return None,
     })
 }

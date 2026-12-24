@@ -308,6 +308,20 @@ impl Cx<'_, '_> {
                 }
                 return Ok(Some(Val { value: None, ty: Ty::Void }));
             }
+            // Aligned u64 words shared between CPUs (ADR 0115). CLIF atomics are
+            // sequentially consistent and need no runtime. Unlike a volatile
+            // store, this store keeps its hardware fence.
+            ("_atomic_load_u64", [pointer], Ty::Int(IntTy::U64)) if pointer.ty == Ty::Ptr(false, Box::new(Ty::Int(IntTy::U64))) =>
+                self.b.ins().atomic_load(types::I64, cl::MemFlags::new(), word(pointer)?),
+            ("_atomic_store_u64", [pointer, value], Ty::Void)
+                if pointer.ty == Ty::Ptr(true, Box::new(Ty::Int(IntTy::U64))) && value.ty == Ty::Int(IntTy::U64) =>
+            {
+                self.b.ins().atomic_store(cl::MemFlags::new(), word(value)?, word(pointer)?);
+                return Ok(Some(Val { value: None, ty: Ty::Void }));
+            }
+            ("_atomic_compare_exchange_u64", [pointer, expected, desired], Ty::Int(IntTy::U64))
+                if pointer.ty == Ty::Ptr(true, Box::new(Ty::Int(IntTy::U64))) && expected.ty == *dest && desired.ty == *dest =>
+                self.b.ins().atomic_cas(cl::MemFlags::new(), word(pointer)?, word(expected)?, word(desired)?),
             ("fence", [], Ty::Void) => {
                 self.b.ins().fence();
                 return Ok(Some(Val { value: None, ty: Ty::Void }));

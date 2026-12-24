@@ -1,0 +1,17 @@
+// Atomic u64 words: load, store and compare-exchange (ADR 0115).
+import "ffi"
+
+fn main() {
+    var word: u64 = 1
+    unsafe {
+        p := ffi.of_mut(&mut word)
+        ffi.atomic_store_u64(p, 0xfedcba9876543210)
+        print(ffi.atomic_load_u64(ffi.to_const(p)) == 0xfedcba9876543210)
+        // A mismatch returns the current value and stores nothing.
+        print(ffi.atomic_compare_exchange_u64(p, 5, 9) == 0xfedcba9876543210)
+        print(ffi.atomic_load_u64(ffi.to_const(p)) == 0xfedcba9876543210)
+        // A match returns the expected value and stores the new one.
+        print(ffi.atomic_compare_exchange_u64(p, 0xfedcba9876543210, 9) == 0xfedcba9876543210)
+        print(ffi.atomic_load_u64(ffi.to_const(p)).to_string())
+    }
+}

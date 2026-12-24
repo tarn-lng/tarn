@@ -102,6 +102,21 @@ pub extern "intrinsic" fn fence()
 extern "intrinsic" fn _read_volatile<T: Copy>(pointer *T) T
 extern "intrinsic" fn _write_volatile<T: Copy>(pointer *mut T, value T)
 
+/// Atomic access to one u64 shared between CPUs or threads (ADR 0115). All
+/// three are sequentially consistent and need no runtime, so they also work on
+/// `*-none` targets. Requires: `pointer` is valid and aligned to 8 bytes, and
+/// every concurrent access to that word is atomic too.
+pub unsafe fn atomic_load_u64(pointer *u64) u64 { return _atomic_load_u64(pointer) }
+pub unsafe fn atomic_store_u64(pointer *mut u64, value u64) { _atomic_store_u64(pointer, value) }
+/// Store `desired` if the word holds `expected`. Returns the previous value:
+/// the exchange happened exactly when it equals `expected`.
+pub unsafe fn atomic_compare_exchange_u64(pointer *mut u64, expected u64, desired u64) u64 {
+    return _atomic_compare_exchange_u64(pointer, expected, desired)
+}
+extern "intrinsic" fn _atomic_load_u64(pointer *u64) u64
+extern "intrinsic" fn _atomic_store_u64(pointer *mut u64, value u64)
+extern "intrinsic" fn _atomic_compare_exchange_u64(pointer *mut u64, expected u64, desired u64) u64
+
 /// Move into uninitialized storage. Caller must own the destination exclusively;
 /// any previous owner must already have been extracted. No old value is dropped.
 pub unsafe fn write_owned<T>(pointer *mut T, value T) { _write_owned(pointer, value) }
